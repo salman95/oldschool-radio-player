@@ -1,8 +1,7 @@
 /* ============================================================
    Windows Vista Aero — the darker sibling of Windows 7: teal
-   glass, a glossy teal command bar, black glass taskbar and a
-   green aurora. The status bar becomes the taskbar, pinned to
-   the bottom of the screen.
+   glass, a glossy teal command bar, black glass player and
+   status bar, and a green aurora
    ============================================================ */
 
 [data-theme="winvista"] {
@@ -35,50 +34,7 @@
   --track-fill:    #3fd0c0;
   --track-empty:   #10191b;
 
-  --taskbar-height: 32px;
-  --screen-inset:  calc(var(--taskbar-height) + 26px);
   --command-bar:   linear-gradient(180deg, #84b4bd, #75abb6 20%, #5497a4 49%, #257383 50%, #186878 66%, #307886 88%, #4b959f);
-}
-
-/* ---------- Taskbar ---------- */
-[data-theme="winvista"] body { padding-bottom: calc(var(--taskbar-height) + 14px); }
-
-/* Drawn on the body so the login screen has one too; the orb overlaps the top edge */
-[data-theme="winvista"] body::after {
-  content: "";
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 40;
-  height: calc(var(--taskbar-height) + 6px);
-  pointer-events: none;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='38' height='38'%3E%3Cdefs%3E%3CradialGradient id='a' cx='.5' cy='1' r='.95'%3E%3Cstop stop-color='%2371f5e6'/%3E%3Cstop offset='.45' stop-color='%23177f9c'/%3E%3Cstop offset='1' stop-color='%23062c44'/%3E%3C/radialGradient%3E%3ClinearGradient id='b' x2='0' y2='1'%3E%3Cstop stop-color='%23fff' stop-opacity='.85'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='.1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='19' cy='19' r='17' fill='url(%23a)' stroke='%23021318' stroke-width='1.500'/%3E%3Ccircle cx='19' cy='19' r='15.500' fill='none' stroke='%23c8fff8' stroke-opacity='.55'/%3E%3Cpath fill='%23fff' d='M15 12l11-2v13.500a3 2.600 0 1 1-2-2.500V15l-7 1.300V26a3 2.600 0 1 1-2-2.500z'/%3E%3Cellipse cx='19' cy='11' rx='12.500' ry='8' fill='url(%23b)' opacity='.75'/%3E%3C/svg%3E") 5px 0 / 38px 38px no-repeat,
-    linear-gradient(180deg, rgba(10, 20, 20, 0.85) 1px, rgba(255, 255, 255, 0.6) 1px 2px, rgba(170, 185, 180, 0.72) 2px, rgba(95, 115, 110, 0.78) 48%, rgba(38, 58, 54, 0.88) 52%, rgba(22, 40, 38, 0.92)) bottom / 100% var(--taskbar-height) no-repeat;
-}
-
-[data-theme="winvista"] .status-bar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 41;
-  height: calc(var(--taskbar-height) - 2px);
-  padding: 0 6px 0 50px;
-  color: #fff;
-  text-shadow: 0 1px 2px #000;
-}
-
-/* Status message: a running-program button. Station count and clock: the tray. */
-[data-theme="winvista"] #status-text {
-  flex: 0 1 260px;
-  margin-right: auto;
-  padding: 3px 10px;
-  border: 1px solid rgba(0, 0, 0, 0.75);
-  border-radius: 3px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.1) 48%, rgba(0, 0, 0, 0.28) 50%, rgba(0, 0, 0, 0.12));
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
 }
 
 /* ---------- Window: teal glass ---------- */
@@ -86,28 +42,12 @@
   background:
     linear-gradient(112deg, rgba(255, 255, 255, 0.42) 0, rgba(255, 255, 255, 0.1) 16%, rgba(255, 255, 255, 0.02) 34%, rgba(255, 255, 255, 0.16) 34.500%, rgba(255, 255, 255, 0.05) 52%, rgba(255, 255, 255, 0.2) 52.500%, rgba(255, 255, 255, 0.04) 72%, rgba(255, 255, 255, 0.38)),
     rgba(28, 122, 142, 0.5);
+  -webkit-backdrop-filter: blur(9px);
+  backdrop-filter: blur(9px);
   border: 1px solid #06191d;
   border-radius: 8px;
   box-shadow: inset 0 0 0 1px rgba(210, 250, 255, 0.65), 0 4px 22px rgba(0, 0, 0, 0.75);
   padding: 0 7px 7px;
-}
-
-[data-theme="winvista"] :is(.login-window, .dialog-window) {
-  -webkit-backdrop-filter: blur(9px);
-  backdrop-filter: blur(9px);
-}
-
-/* The main window blurs on a separate layer: a backdrop-filter on the window
-   itself would trap the fixed taskbar inside it */
-[data-theme="winvista"] .main-window { position: relative; }
-[data-theme="winvista"] .main-window::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: 7px;
-  -webkit-backdrop-filter: blur(9px);
-  backdrop-filter: blur(9px);
 }
 
 [data-theme="winvista"] .title-bar {
@@ -351,6 +291,17 @@
   border: 1px solid #000;
   border-radius: 50%;
   background: radial-gradient(circle at 40% 25%, #fff, #b9c6c8 45%, #5d6c6f);
+}
+
+/* ---------- Status bar: black glass ---------- */
+[data-theme="winvista"] .status-bar {
+  background: linear-gradient(180deg, #a0afa9, #667c74 48%, #2c4b3e 52%, #294338);
+  border: 1px solid #235058;
+  border-top: none;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.45);
+  color: #fff;
+  padding: 4px 8px;
+  text-shadow: 0 1px 2px #000;
 }
 
 /* ---------- Scrollbars ---------- */
