@@ -100,7 +100,14 @@ function generateNewsText(apiKey, model, headlines) {
         try {
           const json = JSON.parse(data);
           if (json.choices && json.choices[0] && json.choices[0].message) {
-            resolve(json.choices[0].message.content.trim());
+            // Guard against null/empty content (e.g. API refusals) — .trim()
+            // on null would throw and get misreported as a parse failure
+            const content = json.choices[0].message.content;
+            if (typeof content === 'string' && content.trim()) {
+              resolve(content.trim());
+            } else {
+              reject(new Error('DeepSeek returned an empty response — try generating again'));
+            }
           } else if (json.error) {
             reject(new Error(json.error.message || json.error));
           } else {
@@ -125,6 +132,9 @@ function generateNewsText(apiKey, model, headlines) {
 // segment keeps reading it undisturbed.
 
 async function generateSpeech(text) {
+  if (!text || !text.trim()) {
+    throw new Error('News text is empty — nothing to convert to speech');
+  }
   const stamp = `${process.pid}-${Date.now()}`;
   const textFile = path.join(os.tmpdir(), `news-${stamp}.txt`);
   const rawFile = path.join(NEWS_DIR, `raw-${stamp}.mp3`);
@@ -151,7 +161,10 @@ async function generateSpeech(text) {
     fs.renameSync(tmpFile, NEWS_FILE);
     return NEWS_FILE;
   } catch (e) {
-    throw new Error(`TTS failed: ${e.message}`);
+    // Surface the actual underlying error (edge-tts/ffmpeg stderr), not just
+    // the generic wrapper message
+    const detail = e.stderr ? e.stderr.toString().trim().split('\n').pop() : '';
+    throw new Error(`TTS failed: ${detail || e.message}`);
   } finally {
     for (const f of [textFile, rawFile, tmpFile]) {
       try { fs.unlinkSync(f); } catch (e) { /* already gone */ }
@@ -228,7 +241,10 @@ async function runGeneration(apiKey, useAi) {
 
   console.log('[ai-news] Generating news text via DeepSeek (deepseek-v4-flash)...');
   const text = await generateNewsText(apiKey, 'deepseek-v4-flash', headlines);
-  console.log('[ai-news] News text generated, converting to speech...');
+  if (!text || !text.trim()) {
+    throw new Error('DeepSeek returned an empty news script — try generating again');
+  }
+  console.log(`[ai-news] News text generated (${text.length} chars), converting to speech...`);
   const audioPath = await generateSpeech(text);
   console.log('[ai-news] Speech generated:', audioPath);
   return { text, audioPath };
@@ -281,6 +297,7 @@ function isNewsReady() {
 
 module.exports = {
   generateNews,
+  generateSpeech,
   refreshNews,
   getNewsAudioPath,
   isNewsReady,
