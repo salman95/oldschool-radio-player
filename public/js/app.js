@@ -362,13 +362,53 @@
     // Store which station this audio element is connected to
     state.tunedStationId = stationId;
 
-    state.audioElement.addEventListener('error', function () {
-      if (state.tunedStationId !== stationId) return; // stale event
-      console.error('Audio error for station', stationId);
+    // Auto-reconnect: a dropped stream (network blip, momentary stall) is
+    // retried a few times before giving up. Attempts reset whenever audio
+    // actually plays. isTunedIn stays true during retries so the status poll
+    // keeps running and can detect a station stop. (A full server restart
+    // can't be recovered by retrying — the session and stations reset.)
+    var reconnectAttempts = 0;
+    var MAX_RECONNECT_ATTEMPTS = 3;
+    var reconnectTimer = null;
+    // Capture THIS tune-in's audio element: if the user disconnects and
+    // re-tunes to the same station before a pending retry fires, the stale
+    // timer must not reset the src of the new element.
+    var tunedAudio = state.audioElement;
+
+    function giveUpReconnect(reason) {
+      console.log('Giving up reconnect for station', stationId, ':', reason);
       setStatus('Playback error. Station may have stopped.');
       state.isTunedIn = false;
       stopVisualizer();
       updatePlayerDisplay();
+    }
+
+    function scheduleReconnect(reason) {
+      if (state.tunedStationId !== stationId) return; // stale
+      if (reconnectTimer) return; // already trying
+      if (reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) {
+        giveUpReconnect(reason);
+        return;
+      }
+      reconnectAttempts++;
+      setStatus('Connection lost (' + reason + ') — reconnecting ' + reconnectAttempts + '/' + MAX_RECONNECT_ATTEMPTS + '...');
+      reconnectTimer = setTimeout(function () {
+        reconnectTimer = null;
+        if (state.tunedStationId !== stationId || state.audioElement !== tunedAudio) return; // stale
+        try {
+          // Fresh connection to the stream
+          tunedAudio.src = '/stream?station_id=' + stationId;
+          tunedAudio.play().catch(function () { /* error event will fire */ });
+        } catch (e) {
+          giveUpReconnect('reconnect failed');
+        }
+      }, 2000 * reconnectAttempts);
+    }
+
+    state.audioElement.addEventListener('error', function () {
+      if (state.tunedStationId !== stationId) return; // stale event
+      console.error('Audio error for station', stationId);
+      scheduleReconnect('stream error');
     });
 
     state.audioElement.addEventListener('waiting', function () {
@@ -378,6 +418,7 @@
 
     state.audioElement.addEventListener('playing', function () {
       if (state.tunedStationId !== stationId) return;
+      reconnectAttempts = 0; // audio is flowing again
       setStatus('Tuned in: ' + station.name);
     });
 
@@ -389,12 +430,10 @@
     state.audioElement.addEventListener('ended', function () {
       if (state.tunedStationId !== stationId) return; // stale event
       console.log('Audio stream ended for station', stationId);
-      // Don't set isTunedIn=false here; the stream may reconnect.
-      // Status polling will detect if the station truly stopped.
-      setStatus('Stream ended — station may have stopped.');
-      state.isTunedIn = false;
-      stopVisualizer();
-      updatePlayerDisplay();
+      // The stream may reconnect; retry before tearing down. The status poll
+      // still runs (isTunedIn stays true) and will disconnect cleanly if the
+      // admin actually stopped the station.
+      scheduleReconnect('stream ended');
     });
 
     state.audioElement.addEventListener('suspend', function () {
@@ -536,7 +575,7 @@
         if (!result.is_playing) {
           // Station was stopped by admin
           disconnectFromStation();
-          setStatus('Station stopped by administrator');
+          setStatus('Station went offline');
         }
       }).catch(function () {
         // Ignore poll errors

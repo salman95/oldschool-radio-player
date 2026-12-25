@@ -2,6 +2,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const zlib = require('zlib');
 const db = require('./db');
 const { scanDirectory } = require('./scanner');
 const { StationPlayer } = require('./player');
@@ -60,39 +61,48 @@ function destroySessionsForUser(userId, exceptToken) {
 }
 
 /* ---------- Login Rate Limiting ---------- */
-// Failed attempts are counted per client IP + username; after too many, that pair
-// is locked out until the window expires.
-const LOGIN_MAX_FAILURES = 10;
+// Failed attempts are counted per client IP + username AND per IP alone (so
+// rotating usernames can't dodge the limit). Slots are reserved synchronously
+// BEFORE the async password check, so a concurrent burst can't slip past the
+// cap while earlier attempts are still being verified.
+const LOGIN_MAX_FAILURES = 10;      // per IP + username pair
+const LOGIN_MAX_FAILURES_IP = 50;   // per IP regardless of username
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
-const loginFailures = new Map(); // key -> { count, firstAt }
+const MAX_USERNAME_LENGTH = 64;
+const loginFailures = new Map();    // ip|username -> { count, firstAt }
+const loginFailuresByIp = new Map(); // ip -> { count, firstAt }
 
 function loginKey(req, username) {
   return getClientIp(req) + '|' + username.toLowerCase();
 }
 
-function isLoginLocked(key) {
-  const entry = loginFailures.get(key);
-  if (!entry) return false;
-  if (Date.now() - entry.firstAt > LOGIN_WINDOW_MS) {
-    loginFailures.delete(key);
-    return false;
+// Synchronously increment a counter and return its entry. The caller checks
+// the cap right after, so no request can pass the limit check while others
+// are in flight.
+function reserveLoginSlot(map, key) {
+  const now = Date.now();
+  let entry = map.get(key);
+  if (!entry || now - entry.firstAt > LOGIN_WINDOW_MS) {
+    entry = { count: 0, firstAt: now };
+    map.set(key, entry);
   }
-  return entry.count >= LOGIN_MAX_FAILURES;
+  entry.count++;
+  return entry;
 }
 
-function recordLoginFailure(key) {
-  const entry = loginFailures.get(key);
-  if (!entry || Date.now() - entry.firstAt > LOGIN_WINDOW_MS) {
-    loginFailures.set(key, { count: 1, firstAt: Date.now() });
-  } else {
-    entry.count++;
-  }
+// Give a slot back (used when a login succeeds, so good logins don't
+// accumulate against the per-IP budget). Failures keep their slot.
+function releaseLoginSlot(entry) {
+  if (entry && entry.count > 0) entry.count--;
 }
 
 setInterval(() => {
   const now = Date.now();
   for (const [key, entry] of loginFailures) {
     if (now - entry.firstAt > LOGIN_WINDOW_MS) loginFailures.delete(key);
+  }
+  for (const [key, entry] of loginFailuresByIp) {
+    if (now - entry.firstAt > LOGIN_WINDOW_MS) loginFailuresByIp.delete(key);
   }
 }, 60 * 60 * 1000);
 
@@ -258,10 +268,16 @@ function requireAdmin(session) {
 
 /* ---------- Scan helper ---------- */
 
-function scanAndStore(stationId, streamDir) {
-  const result = scanDirectory(streamDir);
+async function scanAndStore(stationId, streamDir) {
+  const result = await scanDirectory(streamDir);
   if (result.error) {
     return result;
+  }
+
+  // The scan is async now, so the station may have been deleted while we
+  // walked the disk — inserting tracks for it would fail the foreign key
+  if (!db.getStationById.get(stationId)) {
+    return { files: [], errors: [], count: 0, error: 'STATION_DELETED' };
   }
 
   db.deleteTracksByStation.run(stationId);
@@ -299,8 +315,27 @@ async function handleApi(req, res, url) {
       jsonResponse(res, 400, { error: 'Username and password required' });
       return;
     }
-    const key = loginKey(req, username);
-    if (isLoginLocked(key)) {
+    // Reject oversized usernames before any expensive work: they would otherwise
+    // bloat the logs table (one ~64KB row per attempt) and the username lookup.
+    if (username.length > MAX_USERNAME_LENGTH) {
+      jsonResponse(res, 400, { error: 'Username too long' });
+      return;
+    }
+    const ipKey = getClientIp(req);
+    const pairKey = loginKey(req, username);
+    // Reserve the per-IP slot FIRST and enforce its cap before touching the
+    // per-username map: otherwise a flood of unique usernames after the IP is
+    // locked would create an unbounded number of loginFailures entries (OOM).
+    // Concurrent bursts beyond a cap are rejected instead of all reaching scrypt.
+    const ipSlot = reserveLoginSlot(loginFailuresByIp, ipKey);
+    if (ipSlot.count > LOGIN_MAX_FAILURES_IP) {
+      jsonResponse(res, 429, { error: 'Too many failed attempts. Try again later.' });
+      return;
+    }
+    const pairSlot = reserveLoginSlot(loginFailures, pairKey);
+    if (pairSlot.count > LOGIN_MAX_FAILURES) {
+      // Rejected before any scrypt work — don't charge it against the IP budget
+      releaseLoginSlot(ipSlot);
       jsonResponse(res, 429, { error: 'Too many failed attempts. Try again later.' });
       return;
     }
@@ -308,12 +343,13 @@ async function handleApi(req, res, url) {
     // Hash even for unknown users so response time doesn't reveal which usernames exist
     const check = user ? await db.verifyPassword(password, user.password) : (await db.hashPassword(password), { ok: false });
     if (!check.ok) {
-      recordLoginFailure(key);
-      logAction(null, 'login_failed', `User: ${username}`, getClientIp(req));
+      // The reserved slots stay — they are the failure count
+      logAction(null, 'login_failed', `User: ${username}`, ipKey);
       jsonResponse(res, 401, { error: 'Invalid credentials' });
       return;
     }
-    loginFailures.delete(key);
+    loginFailures.delete(pairKey);
+    releaseLoginSlot(ipSlot); // successful logins don't count against the IP budget
     if (check.legacy) db.updateUserPassword.run(await db.hashPassword(password), user.id);
     if (password === 'admin123') {
       console.warn(`[auth] WARNING: user "${user.username}" is using the old default password — change it`);
@@ -458,8 +494,12 @@ async function handleApi(req, res, url) {
     const session = requireAuth(req, res);
     if (!session) return;
 
-    const stations = db.getAllStations.all().map((s) => {
-      const trackCount = db.getTrackCountByStation.get(s.id).count;
+    const stationRows = db.getAllStations.all();
+    // One grouped query for all track counts instead of one query per station
+    const countRows = db.getTrackCountsByStation.all();
+    const countByStation = new Map(countRows.map((r) => [r.station_id, r.count]));
+    const stations = stationRows.map((s) => {
+      const trackCount = countByStation.get(s.id) || 0;
       const player = players.get(s.id);
       return {
         id: s.id,
@@ -510,7 +550,11 @@ async function handleApi(req, res, url) {
 
     let tracks_found = 0, scan_errors = [];
     if (stream_dir) {
-      const scanResult = scanAndStore(stationId, stream_dir);
+      const scanResult = await scanAndStore(stationId, stream_dir);
+      if (scanResult.error === 'STATION_DELETED') {
+        jsonResponse(res, 404, { error: 'Station was deleted while scanning' });
+        return;
+      }
       tracks_found = scanResult.count || 0;
       scan_errors = scanResult.errors || [];
       if (scanResult.error) {
@@ -686,7 +730,11 @@ async function handleApi(req, res, url) {
       return;
     }
 
-    const scanResult = scanAndStore(stationId, scanDir);
+    const scanResult = await scanAndStore(stationId, scanDir);
+    if (scanResult.error === 'STATION_DELETED') {
+      jsonResponse(res, 404, { error: 'Station not found' });
+      return;
+    }
     if (scanResult.error) {
       logAction(session.userId, 'scan_error', `${station.name}: ${scanResult.error}`, getClientIp(req));
       jsonResponse(res, 400, { error: scanResult.error });
@@ -751,6 +799,11 @@ async function handleApi(req, res, url) {
     const username = isNonEmptyString(body.username) ? body.username.trim() : '';
     if (!username || !password || !role) {
       jsonResponse(res, 400, { error: 'Username, password, and role required' });
+      return;
+    }
+    // Same cap as login, so a created user can actually log in
+    if (username.length > MAX_USERNAME_LENGTH) {
+      jsonResponse(res, 400, { error: 'Username too long' });
       return;
     }
     const problem = passwordProblem(password);
@@ -1002,6 +1055,28 @@ const MIME_TYPES = {
   '.ttf':  'font/ttf',
 };
 
+// True only if the client actually accepts gzip (q=0 means "not acceptable")
+function clientAcceptsGzip(header) {
+  if (!header) return false;
+  for (const part of header.split(',')) {
+    const [token, ...params] = part.trim().split(';');
+    if (token.trim().toLowerCase() !== 'gzip') continue;
+    let q = 1;
+    for (const p of params) {
+      const m = p.trim().match(/^q=([\d.]+)$/);
+      if (m) q = parseFloat(m[1]);
+    }
+    if (q > 0) return true;
+  }
+  return false;
+}
+
+// Weak comparison per RFC 9110: a W/ prefix does not change entity identity
+function etagMatches(reqValue, etag) {
+  const norm = (s) => s.replace(/^W\//, '');
+  return reqValue.split(',').some((v) => norm(v.trim()) === norm(etag));
+}
+
 function serveStatic(req, res, url) {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.writeHead(405, { Allow: 'GET, HEAD' });
@@ -1041,7 +1116,42 @@ function serveStatic(req, res, url) {
       res.end(notFound ? 'Not Found' : 'Internal Server Error');
       return;
     }
-    res.writeHead(200, { 'Content-Type': contentType });
+
+    // ETag for conditional requests — browsers revalidate with If-None-Match
+    // and get a cheap 304 instead of re-downloading unchanged assets.
+    const etag = '"' + crypto.createHash('sha1').update(data).digest('base64url') + '"';
+    const reqEtg = req.headers['if-none-match'];
+    if (reqEtg && etagMatches(reqEtg, etag)) {
+      res.writeHead(304, { ETag: etag, Vary: 'Accept-Encoding' });
+      res.end();
+      return;
+    }
+
+    const baseHeaders = {
+      'Content-Type': contentType,
+      ETag: etag,
+      // Assets are content-hashed by ETag; let browsers cache briefly and
+      // revalidate. HTML is revalidated every time so UI updates land promptly.
+      'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=300',
+      Vary: 'Accept-Encoding',
+    };
+
+    // Gzip text-type assets when the client supports it (skip tiny/already-compressed types)
+    const compressible = ['.html', '.css', '.js', '.svg', '.json', '.txt'].includes(ext);
+    if (compressible && clientAcceptsGzip(req.headers['accept-encoding']) && data.length > 1024) {
+      zlib.gzip(data, (gerr, gz) => {
+        if (gerr) {
+          res.writeHead(200, baseHeaders);
+          res.end(data);
+          return;
+        }
+        res.writeHead(200, Object.assign({ 'Content-Encoding': 'gzip' }, baseHeaders));
+        res.end(gz);
+      });
+      return;
+    }
+
+    res.writeHead(200, baseHeaders);
     res.end(data);
   });
 }

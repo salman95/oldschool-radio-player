@@ -75,6 +75,9 @@ db.exec(`
     created_at TEXT    NOT NULL DEFAULT (datetime('now')),
     FOREIGN KEY (user_id) REFERENCES users(id)
   );
+
+  -- Speeds up per-station track lookups and the grouped count used by /api/stations
+  CREATE INDEX IF NOT EXISTS idx_tracks_station ON tracks(station_id);
 `);
 
 /* ---------- Migrations (after schema, for existing DBs) ---------- */
@@ -146,8 +149,8 @@ const deleteTracksByStation = db.prepare(
 const getTracksByStation = db.prepare(
   `SELECT * FROM tracks WHERE station_id = ? ORDER BY display_name ASC`
 );
-const getTrackCountByStation = db.prepare(
-  `SELECT COUNT(*) AS count FROM tracks WHERE station_id = ?`
+const getTrackCountsByStation = db.prepare(
+  `SELECT station_id, COUNT(*) AS count FROM tracks GROUP BY station_id`
 );
 
 // AI News
@@ -329,7 +332,7 @@ module.exports = {
   insertTrack,
   deleteTracksByStation,
   getTracksByStation,
-  getTrackCountByStation,
+  getTrackCountsByStation,
   // log ops
   insertLog,
   getAllLogs,

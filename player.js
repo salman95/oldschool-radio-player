@@ -21,6 +21,22 @@ const FAILURE_RETRY_MS = 250;
 // Stop the station after this many consecutive tracks failed to produce audio.
 const MAX_CONSECUTIVE_FAILURES = 25;
 const REMOTE_RECONNECT_MS = 5000;
+// A remote source that produces zero audio is retried with exponential backoff.
+// After this many consecutive silent failures the station is stopped with an
+// error, so a dead URL can't keep reporting "LIVE" and respawning ffmpeg forever.
+const REMOTE_MAX_FAILURES = 5;
+// A run must produce at least this much audio (~2s at 128kbps) to count as
+// "healthy" — a source that only emits a blip shouldn't keep a station alive.
+const REMOTE_HEALTHY_BYTES = 32 * 1024;
+// Once a station has been healthy, upstream outages are retried forever at a
+// capped delay (radio stations ride out outages) instead of giving up.
+const REMOTE_RETRY_MAX_MS = 60000;
+// Remote audio is transcoded to 128kbps MP3 ≈ 16KB per real-time second.
+const REMOTE_PACE_BPS = 16000;
+// Allow a remote producer to run this far ahead of real time before throttling.
+// Prevents a fast source (e.g. a static file URL) from flooding listeners past
+// their socket buffers (which would drop slow listeners via MAX_PENDING_BYTES).
+const REMOTE_PACE_SLACK = 64 * 1024;
 
 /* ---------- Station Player ---------- */
 // Every track is played through ffmpeg with `-re`, which emits audio at real-time speed
@@ -43,9 +59,11 @@ class StationPlayer {
     this._nextTimer = null;
     this._reconnectTimer = null;
     this._failures = 0;
+    this._remoteFails = 0;        // consecutive remote runs that produced no audio
+    this._remoteEverPlayed = false; // has this run produced healthy audio at least once?
 
     // News segment tracking
-    this._trackCount = -1;   // tracks played since last news
+    this._trackCount = 0;    // music tracks played since last news
 
     // Shuffle state
     this._shuffleOrder = [];  // shuffled track indices
@@ -65,6 +83,8 @@ class StationPlayer {
 
     if (this.streamUrl) {
       // Remote stream — no tracks needed
+      this._remoteFails = 0;
+      this._remoteEverPlayed = false;
       this.currentTrackName = this.stationName;
       this.onEvent(this.stationId, 'track_change', this.currentTrackName);
       this._playRemote();
@@ -202,9 +222,10 @@ class StationPlayer {
       return;
     }
 
-    this._trackCount++;
-
-    // Check if it's time for an AI news segment
+    // Check if it's time for an AI news segment.
+    // _trackCount counts MUSIC tracks since the last news and is only
+    // incremented on the music path — incrementing it for the news run itself
+    // starved music entirely at interval=1 and was off-by-one otherwise.
     const interval = aiNews.getTrackInterval();
     if (this._trackCount >= interval && aiNews.isNewsReady()) {
       const newsPath = aiNews.getNewsAudioPath();
@@ -216,6 +237,8 @@ class StationPlayer {
         return;
       }
     }
+
+    this._trackCount++;
 
     // Play next music track (shuffled order)
     if (this._shuffleOrder.length !== this.tracks.length || this._shuffleIdx >= this._shuffleOrder.length) {
@@ -264,15 +287,43 @@ class StationPlayer {
 
   // Spawns ffmpeg, forwards stdout to listeners, and calls onDone(bytesProduced, stderrTail)
   // exactly once when the process exits — unless it was replaced or killed in the meantime.
-  _spawnFfmpeg(args, onDone) {
+  // opts.pace: throttle stdout to ~real-time so a source that produces audio faster
+  // than real time (a static file behind a stream URL) can't flood listeners.
+  _spawnFfmpeg(args, onDone, opts) {
+    const pace = !!(opts && opts.pace);
     const proc = spawn('ffmpeg', args, { stdio: ['ignore', 'pipe', 'pipe'] });
     let bytes = 0;
     let finished = false;
+    const startedAt = Date.now();
+    let paused = false;
+    let paceTimer = null;
+
+    // How far ahead of real time the producer currently is, in bytes
+    const aheadBytes = () => bytes - ((Date.now() - startedAt) / 1000) * REMOTE_PACE_BPS;
+
+    if (pace) {
+      // Resume the pipe once elapsed real time catches back up to the slack.
+      // While paused, ffmpeg blocks on the full pipe, applying natural backpressure.
+      paceTimer = setInterval(() => {
+        if (finished || this._proc !== proc) {
+          clearInterval(paceTimer);
+          return;
+        }
+        if (paused && aheadBytes() <= REMOTE_PACE_SLACK) {
+          paused = false;
+          proc.stdout.resume();
+        }
+      }, 250);
+    }
 
     proc.stdout.on('data', (chunk) => {
       if (this._proc !== proc) return;
       bytes += chunk.length;
       this._broadcast(chunk);
+      if (pace && !paused && aheadBytes() > REMOTE_PACE_SLACK) {
+        paused = true;
+        proc.stdout.pause();
+      }
     });
 
     // Collect only trailing stderr — bounded to 2KB to prevent memory leak
@@ -285,6 +336,7 @@ class StationPlayer {
     const finish = () => {
       if (finished) return;
       finished = true;
+      if (paceTimer) clearInterval(paceTimer);
       if (this._proc !== proc || !this.isPlaying) return;
       this._proc = null;
       onDone(bytes, stderrTail);
@@ -315,14 +367,46 @@ class StationPlayer {
                   '-f', 'mp3', '-'];
 
     this._proc = this._spawnFfmpeg(args, (bytes, stderrTail) => {
-      if (stderrTail.trim()) {
-        console.error('[player] ffmpeg error for remote stream:', stderrTail.trim().slice(-300));
+      if (this._reconnectTimer) {
+        clearTimeout(this._reconnectTimer);
+        this._reconnectTimer = null;
       }
+      if (!this.isPlaying) return;
+
+      const errText = stderrTail.trim();
+      if (errText) {
+        console.error('[player] ffmpeg error for remote stream:', errText.slice(-300));
+      }
+
+      if (bytes >= REMOTE_HEALTHY_BYTES) {
+        // The source produced a real chunk of audio — treat it as healthy
+        this._remoteFails = 0;
+        this._remoteEverPlayed = true;
+      } else {
+        this._remoteFails++;
+        if (!this._remoteEverPlayed && this._remoteFails >= REMOTE_MAX_FAILURES) {
+          // Dead from the start: stop the station so it stops reporting LIVE
+          // and respawning ffmpeg
+          this.onEvent(this.stationId, 'error',
+            `Remote stream produced no audio after ${this._remoteFails} attempts: ${this.streamUrl}`);
+          this.stop();
+          return;
+        }
+        console.error(`[player] remote stream produced ${bytes} bytes ` +
+          `(weak run ${this._remoteFails} consecutive${this._remoteEverPlayed ? '; previously healthy, will keep retrying' : ''})`);
+      }
+
+      // Backoff: exponential while never healthy (5s, 10s, 20s, 40s → give up).
+      // Once the station has been healthy, the same curve capped at 60s and
+      // never giving up, so a short upstream outage doesn't take a working
+      // station off the air permanently.
+      let delay = REMOTE_RECONNECT_MS * Math.pow(2, Math.max(0, this._remoteFails - 1));
+      if (this._remoteEverPlayed) delay = Math.min(delay, REMOTE_RETRY_MAX_MS);
       this._reconnectTimer = setTimeout(() => {
         this._reconnectTimer = null;
         this._playRemote();
-      }, REMOTE_RECONNECT_MS);
-    });
+      }, delay);
+    }, { pace: true });
   }
 
   getStatus() {
