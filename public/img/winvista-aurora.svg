@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="base" x2=".25" y2="1">
+      <stop stop-color="#04453a"/><stop offset=".35" stop-color="#063540"/><stop offset=".7" stop-color="#0f5a66"/><stop offset="1" stop-color="#1e7f86"/>
+    </linearGradient>
+    <linearGradient id="sweep" y2=".25">
+      <stop stop-color="#a6e04a"/><stop offset=".3" stop-color="#f4ffd8"/><stop offset=".55" stop-color="#9ff8e0"/><stop offset="1" stop-color="#2cc4cf" stop-opacity=".5"/>
+    </linearGradient>
+    <linearGradient id="ray" x2="0" y2="1">
+      <stop stop-color="#5dffb0" stop-opacity="0"/><stop offset=".7" stop-color="#62e08a" stop-opacity=".5"/><stop offset="1" stop-color="#d8ff7a" stop-opacity=".85"/>
+    </linearGradient>
+    <linearGradient id="hair"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#aefcff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="floor" x2="1" y2=".4"><stop stop-color="#4f9a2c"/><stop offset=".5" stop-color="#2f9a78"/><stop offset="1" stop-color="#0c5a6c"/></linearGradient>
+    <filter id="b10" filterUnits="userSpaceOnUse" x="-200" y="-200" width="2000" height="1400"><feGaussianBlur stdDeviation="10"/></filter>
+    <filter id="b45" filterUnits="userSpaceOnUse" x="-300" y="-300" width="2200" height="1600"><feGaussianBlur stdDeviation="45"/></filter>
+  </defs>
+  <path fill="url(#base)" d="M0 0h1600v1000H0z"/>
+  <!-- glow and curtains of light rising from the sweep -->
+  <g filter="url(#b45)">
+    <ellipse cx="330" cy="560" rx="520" ry="210" fill="#2fae5a" opacity=".6" transform="rotate(-14 330 560)"/>
+    <ellipse cx="1250" cy="700" rx="480" ry="150" fill="#25b9c4" opacity=".5" transform="rotate(8 1250 700)"/>
+  </g>
+  <g fill="url(#ray)" filter="url(#b10)" opacity=".75">
+    <path d="M150 180L330 120 380 720 60 760z" opacity=".6"/>
+    <path d="M470 60L560 40 600 700 420 720z" opacity=".75"/>
+    <path d="M700 130L900 90 850 720 690 710z" opacity=".5"/>
+    <path d="M1010 240L1080 220 1050 750 960 735z" opacity=".6"/>
+    <path d="M1240 330L1400 300 1300 800 1190 780z" opacity=".35"/>
+  </g>
+  <!-- ground, then the bright band curving across it -->
+  <path fill="url(#floor)" d="M0 790C420 640 900 720 1600 900v100H0z"/>
+  <path fill="url(#sweep)" filter="url(#b10)" d="M0 770C420 610 900 690 1600 860v40C900 770 420 740 0 880z"/>
+  <path fill="#fff" opacity=".75" filter="url(#b10)" d="M60 772C420 660 800 700 1180 780 800 735 420 715 60 815z"/>
+  <g fill="none" stroke="url(#hair)">
+    <path stroke-width="3" d="M0 745C420 590 900 670 1600 835"/>
+    <path stroke-width="1.500" opacity=".8" d="M0 700C450 540 920 640 1600 790"/>
+    <path stroke-width="1.500" opacity=".6" d="M0 930C420 760 900 800 1600 940"/>
+    <path stroke-width="1" opacity=".5" d="M0 640C480 500 960 610 1600 730"/>
+  </g>
+</svg>

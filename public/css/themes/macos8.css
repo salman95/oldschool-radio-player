@@ -31,6 +31,7 @@
   --track-empty:   #bbb;
 
   --menubar-height: 22px;
+  --screen-inset:  calc(var(--menubar-height) + 26px);
   --raised:        inset 1px 1px #fff, inset -1px -1px #9c9c9c;
   --grip:          repeating-linear-gradient(90deg, #fff 0 1px, #6666cc 1px 2px, transparent 2px 3px);
 }

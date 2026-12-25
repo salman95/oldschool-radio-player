@@ -7,7 +7,7 @@ const { promisify } = require('util');
 const scryptAsync = promisify(crypto.scrypt);
 
 // Keep in sync with the #theme-selector options and public/css/themes/
-const THEMES = ['win98-enhanced', 'winxp', 'win7-aero', 'macos8'];
+const THEMES = ['win98-enhanced', 'winxp', 'winvista', 'win7-aero', 'macos8'];
 const DEFAULT_THEME = 'win98-enhanced';
 
 const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'radio.db');

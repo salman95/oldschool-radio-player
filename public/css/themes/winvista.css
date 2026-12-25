@@ -1,0 +1,367 @@
+/* ============================================================
+   Windows Vista Aero — the darker sibling of Windows 7: teal
+   glass, a glossy teal command bar, black glass taskbar and a
+   green aurora. The status bar becomes the taskbar, pinned to
+   the bottom of the screen.
+   ============================================================ */
+
+[data-theme="winvista"] {
+  --font-ui:       "Segoe UI", "Frutiger", "Open Sans", "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-mono:     Consolas, "Lucida Console", monospace;
+  --surface:       #f0f4f5;
+  --text:          #000;
+  --muted:         #56666a;
+  --link:          #0066cc;
+  --ok:            #1f7a2e;
+  --bad:           #a81c0c;
+  --line:          #c5d3d6;
+  --accent:        #186878;
+  --desktop:       url("/img/winvista-aurora.svg") center / cover #0a343e;
+  --field-border:  1px solid #a3b8bd;
+  --field-shadow:  inset 0 1px 1px rgba(0, 0, 0, 0.12);
+  --field-radius:  2px;
+  --row-line:      #eef2f3;
+  --row-hover:     linear-gradient(180deg, #f9fdfe, #eaf7fc);
+  --row-selected:  linear-gradient(180deg, #e6f7fd, #c4eafa);
+  --row-selected-text: #000;
+  --select-arrow:  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M5 6h7l-3.500 4z'/%3E%3C/svg%3E");
+  --lcd-bg:        linear-gradient(180deg, #1c2a2d, #060a0b 50%, #000 51%, #0a1719);
+  --lcd-text:      #9ff5e4;
+  --viz-low:       #0f8f86;
+  --viz-mid:       #4fdc7c;
+  --viz-high:      #e4ff8a;
+  --viz-wave:      #7dffc8;
+  --viz-idle:      #1d4f50;
+  --track-fill:    #3fd0c0;
+  --track-empty:   #10191b;
+
+  --taskbar-height: 32px;
+  --screen-inset:  calc(var(--taskbar-height) + 26px);
+  --command-bar:   linear-gradient(180deg, #84b4bd, #75abb6 20%, #5497a4 49%, #257383 50%, #186878 66%, #307886 88%, #4b959f);
+}
+
+/* ---------- Taskbar ---------- */
+[data-theme="winvista"] body { padding-bottom: calc(var(--taskbar-height) + 14px); }
+
+/* Drawn on the body so the login screen has one too; the orb overlaps the top edge */
+[data-theme="winvista"] body::after {
+  content: "";
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  height: calc(var(--taskbar-height) + 6px);
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='38' height='38'%3E%3Cdefs%3E%3CradialGradient id='a' cx='.5' cy='1' r='.95'%3E%3Cstop stop-color='%2371f5e6'/%3E%3Cstop offset='.45' stop-color='%23177f9c'/%3E%3Cstop offset='1' stop-color='%23062c44'/%3E%3C/radialGradient%3E%3ClinearGradient id='b' x2='0' y2='1'%3E%3Cstop stop-color='%23fff' stop-opacity='.85'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='.1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='19' cy='19' r='17' fill='url(%23a)' stroke='%23021318' stroke-width='1.500'/%3E%3Ccircle cx='19' cy='19' r='15.500' fill='none' stroke='%23c8fff8' stroke-opacity='.55'/%3E%3Cpath fill='%23fff' d='M15 12l11-2v13.500a3 2.600 0 1 1-2-2.500V15l-7 1.300V26a3 2.600 0 1 1-2-2.500z'/%3E%3Cellipse cx='19' cy='11' rx='12.500' ry='8' fill='url(%23b)' opacity='.75'/%3E%3C/svg%3E") 5px 0 / 38px 38px no-repeat,
+    linear-gradient(180deg, rgba(10, 20, 20, 0.85) 1px, rgba(255, 255, 255, 0.6) 1px 2px, rgba(170, 185, 180, 0.72) 2px, rgba(95, 115, 110, 0.78) 48%, rgba(38, 58, 54, 0.88) 52%, rgba(22, 40, 38, 0.92)) bottom / 100% var(--taskbar-height) no-repeat;
+}
+
+[data-theme="winvista"] .status-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 41;
+  height: calc(var(--taskbar-height) - 2px);
+  padding: 0 6px 0 50px;
+  color: #fff;
+  text-shadow: 0 1px 2px #000;
+}
+
+/* Status message: a running-program button. Station count and clock: the tray. */
+[data-theme="winvista"] #status-text {
+  flex: 0 1 260px;
+  margin-right: auto;
+  padding: 3px 10px;
+  border: 1px solid rgba(0, 0, 0, 0.75);
+  border-radius: 3px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.1) 48%, rgba(0, 0, 0, 0.28) 50%, rgba(0, 0, 0, 0.12));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+
+/* ---------- Window: teal glass ---------- */
+[data-theme="winvista"] .window {
+  background:
+    linear-gradient(112deg, rgba(255, 255, 255, 0.42) 0, rgba(255, 255, 255, 0.1) 16%, rgba(255, 255, 255, 0.02) 34%, rgba(255, 255, 255, 0.16) 34.500%, rgba(255, 255, 255, 0.05) 52%, rgba(255, 255, 255, 0.2) 52.500%, rgba(255, 255, 255, 0.04) 72%, rgba(255, 255, 255, 0.38)),
+    rgba(28, 122, 142, 0.5);
+  border: 1px solid #06191d;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px rgba(210, 250, 255, 0.65), 0 4px 22px rgba(0, 0, 0, 0.75);
+  padding: 0 7px 7px;
+}
+
+[data-theme="winvista"] :is(.login-window, .dialog-window) {
+  -webkit-backdrop-filter: blur(9px);
+  backdrop-filter: blur(9px);
+}
+
+/* The main window blurs on a separate layer: a backdrop-filter on the window
+   itself would trap the fixed taskbar inside it */
+[data-theme="winvista"] .main-window { position: relative; }
+[data-theme="winvista"] .main-window::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 7px;
+  -webkit-backdrop-filter: blur(9px);
+  backdrop-filter: blur(9px);
+}
+
+[data-theme="winvista"] .title-bar {
+  min-height: 30px;
+  align-items: flex-start;
+}
+
+[data-theme="winvista"] .title-bar-text {
+  font-size: 0.85rem;
+  font-weight: normal;
+  line-height: 30px;
+  color: #000;
+  padding: 0 24px 0 6px;   /* room for the glow, which overflow would clip */
+  text-shadow: 0 0 3px #fff, 0 0 5px #fff, 0 0 8px #fff, 0 0 8px #fff, 0 0 12px #fff, 0 0 16px #fff;
+}
+
+[data-theme="winvista"] .title-bar-controls {
+  gap: 0;
+  border: 1px solid #0a2a31;
+  border-top: none;
+  border-radius: 0 0 4px 4px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(210, 250, 255, 0.45);
+}
+[data-theme="winvista"] .title-bar-btn {
+  width: 27px;
+  height: 18px;
+  background-color: rgba(30, 80, 92, 0.65);
+  background-image: var(--glyph), linear-gradient(180deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.28) 48%, rgba(0, 20, 26, 0.35) 50%, rgba(255, 255, 255, 0.22));
+  background-position: center;
+}
+[data-theme="winvista"] .title-bar-btn + .title-bar-btn { border-left: 1px solid #0a2a31; }
+[data-theme="winvista"] .title-bar-btn:hover { background-color: #1fa6d8; }
+[data-theme="winvista"] .title-bar-btn.minimize {
+  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='27' height='18'%3E%3Crect x='8.500' y='9.500' width='10' height='3' fill='%23fff' stroke='%23263c42'/%3E%3C/svg%3E");
+}
+[data-theme="winvista"] .title-bar-btn.maximize {
+  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='27' height='18'%3E%3Cpath fill='%23fff' fill-rule='evenodd' stroke='%23263c42' d='M8.500 4.500h10v8h-10zM11.500 7.500v2h4v-2z'/%3E%3C/svg%3E");
+}
+[data-theme="winvista"] .title-bar-btn.close {
+  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='43' height='18'%3E%3Cpath d='M18 5l7 7M25 5l-7 7' stroke='%23431108' stroke-width='4.500'/%3E%3Cpath d='M18 5l7 7M25 5l-7 7' stroke='%23fff' stroke-width='2.500'/%3E%3C/svg%3E");
+  width: 43px;
+  background-color: #b82410;
+}
+[data-theme="winvista"] .title-bar-btn.close:hover { background-color: #f03a14; }
+[data-theme="winvista"] .title-bar-btn:active { filter: brightness(0.75); }
+
+[data-theme="winvista"] .window-body { background: #fff; }
+[data-theme="winvista"] :is(.login-window, .dialog-window) .window-body { background: var(--surface); }
+[data-theme="winvista"] :is(.window-body, .menu-bar, .theme-bar) {
+  border: solid #235058;
+  border-width: 0 1px;
+}
+[data-theme="winvista"] .window-body { border-bottom-width: 1px; }
+[data-theme="winvista"] :is(.login-window, .dialog-window) .window-body,
+[data-theme="winvista"] .menu-bar { border-top-width: 1px; }
+
+/* ---------- Command bar ---------- */
+[data-theme="winvista"] .menu-bar {
+  background: var(--command-bar);
+  border-bottom: 1px solid #235058;
+  padding: 3px 4px;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.45);
+}
+[data-theme="winvista"] .menu-item {
+  border-radius: 3px;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 25, 32, 0.9);
+}
+[data-theme="winvista"] .menu-item:hover,
+[data-theme="winvista"] .menu-item.active {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.2) 48%, rgba(0, 35, 45, 0.25) 50%, rgba(140, 240, 250, 0.35));
+  border-color: rgba(0, 35, 45, 0.7);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+}
+[data-theme="winvista"] .theme-bar {
+  background: linear-gradient(180deg, #f7fafb, #e3ecee);
+  border-bottom: 1px solid #b9cace;
+}
+
+/* ---------- Buttons ---------- */
+[data-theme="winvista"] .btn {
+  background: linear-gradient(180deg, #f3f3f3, #ebebeb 49%, #dddddd 50%, #cdcdcd);
+  border: 1px solid #707070;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.85);
+}
+[data-theme="winvista"] .btn-primary {
+  border-color: #3c7fb1;
+  box-shadow: inset 0 0 0 1px #48d8fb;
+}
+[data-theme="winvista"] .btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #eaf6fd, #d9f0fc 49%, #bee6fd 50%, #a7d9f5);
+  border-color: #3c7fb1;
+}
+[data-theme="winvista"] .btn:active:not(:disabled) {
+  background: linear-gradient(180deg, #e5f4fc, #c4e5f6 49%, #98d1ef 50%, #68b3db);
+  border-color: #2c628b;
+  box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.35);
+}
+[data-theme="winvista"] .btn:focus-visible {
+  outline: 1px dotted #000;
+  outline-offset: -4px;
+}
+[data-theme="winvista"] .btn:disabled {
+  background: #f4f4f4;
+  color: #838383;
+  border-color: #adb2b5;
+  box-shadow: none;
+}
+
+/* ---------- Panels, lists, fields ---------- */
+[data-theme="winvista"] .section-header h3 {
+  color: #003399;
+  font-weight: normal;
+  font-size: 1.1rem;
+}
+[data-theme="winvista"] .station-table th {
+  background: linear-gradient(180deg, #fff 60%, #f3f6f7);
+  border-right: 1px solid #dfe6e8;
+  border-bottom: 1px solid #d0dadd;
+  font-weight: normal;
+}
+[data-theme="winvista"] .station-table tr.selected td { box-shadow: inset 0 1px #99defd, inset 0 -1px #99defd; }
+
+[data-theme="winvista"] :is(.win-select, .form-group select) {
+  background: var(--select-arrow) no-repeat right 4px center, linear-gradient(180deg, #f3f3f3, #ebebeb 49%, #dddddd 50%, #cdcdcd);
+  border-color: #707070;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.85);
+}
+[data-theme="winvista"] .win-select:focus,
+[data-theme="winvista"] .form-group :is(input, select):focus {
+  outline: none;
+  border-color: #3c7fb1;
+  box-shadow: inset 0 0 0 1px #a6e4fb;
+}
+
+[data-theme="winvista"] .user-badge {
+  background: linear-gradient(180deg, #fbfefe, #e3f1f3 49%, #d2e8eb 50%, #e4f3f4);
+  border-color: #8fb9c0;
+  border-radius: 3px;
+}
+[data-theme="winvista"] :is(.role-tag, .role-badge) {
+  background: var(--command-bar);
+  border-radius: 3px;
+  text-shadow: 0 1px 1px rgba(0, 25, 32, 0.9);
+}
+[data-theme="winvista"] :is(.listener-tag, .role-badge.listener) {
+  background: linear-gradient(180deg, #7fbf72, #4b9a45 49%, #23751f 50%, #3b8f34);
+}
+[data-theme="winvista"] .ai-info-box { border-radius: 3px; }
+[data-theme="winvista"] kbd {
+  background: linear-gradient(180deg, #fff, #dfe6e8);
+  border-radius: 3px;
+}
+[data-theme="winvista"] .status-dot.broadcasting { background: radial-gradient(circle at 35% 30%, #ffc9c0, #f0301a 55%, #a01000); }
+
+/* Login orb */
+[data-theme="winvista"] .login-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 70% 42% at 50% 22%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.08) 95%, transparent),
+    radial-gradient(circle at 50% 100%, #71f5e6, #177f9c 45%, #062c44 90%);
+  box-shadow: 0 0 0 2px #021318, 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+[data-theme="winvista"] .login-icon svg { width: 60px; height: 60px; }
+[data-theme="winvista"] .login-icon circle { fill: none; stroke: none; }
+[data-theme="winvista"] .login-content h2 {
+  color: #003399;
+  font-weight: normal;
+  font-size: 1.25rem;
+}
+
+/* ---------- Player: Windows Media Player 11, black glass ---------- */
+[data-theme="winvista"] .player-panel {
+  background:
+    radial-gradient(ellipse 55% 60% at 50% 110%, rgba(40, 190, 190, 0.6), transparent),
+    linear-gradient(180deg, #7d8a8c, #3c4749 24%, #161e20 50%, #050809 51%, #10191b);
+  border: 1px solid #000;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  color: #fff;
+}
+[data-theme="winvista"] .station-badge {
+  background: var(--command-bar);
+  border: 1px solid #04161a;
+  border-radius: 3px;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.4);
+  text-shadow: 0 1px 2px rgba(0, 25, 32, 0.9);
+}
+[data-theme="winvista"] :is(.track-display, .mini-visualizer) {
+  border: 1px solid #000;
+  border-radius: 3px;
+  box-shadow: 0 1px rgba(255, 255, 255, 0.2);
+}
+[data-theme="winvista"] .track-marquee span { text-shadow: 0 0 8px #1fbfa8; }
+
+[data-theme="winvista"] .player-controls .btn {
+  background: linear-gradient(180deg, #8d999b, #4d585a 49%, #1a2123 50%, #38484b);
+  border-color: #000;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+  color: #fff;
+  text-shadow: 0 1px 2px #000;
+}
+[data-theme="winvista"] .player-controls .btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #a5dbe0, #3f9aa8 49%, #0d6274 50%, #2fc3d0);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45), 0 0 9px rgba(70, 225, 235, 0.8);
+}
+[data-theme="winvista"] .player-controls .btn-danger:hover:not(:disabled) {
+  background: linear-gradient(180deg, #eba89d, #c24a37 49%, #8f1705 50%, #e0482a);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45), 0 0 9px rgba(255, 100, 70, 0.8);
+}
+[data-theme="winvista"] .player-controls .btn:active:not(:disabled) { filter: brightness(0.8); }
+[data-theme="winvista"] .player-controls .btn:focus-visible { outline-color: #fff; }
+[data-theme="winvista"] .player-controls .btn:disabled {
+  background: #2a3335;
+  color: #869396;
+  text-shadow: none;
+}
+
+/* ---------- Volume ---------- */
+[data-theme="winvista"] #volume-slider {
+  height: 6px;
+  border-color: #000;
+  border-radius: 3px;
+  box-shadow: 0 1px rgba(255, 255, 255, 0.25);
+}
+[data-theme="winvista"] #volume-slider::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  border: 1px solid #000;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 25%, #fff, #b9c6c8 45%, #5d6c6f);
+}
+[data-theme="winvista"] #volume-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 1px solid #000;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 25%, #fff, #b9c6c8 45%, #5d6c6f);
+}
+
+/* ---------- Scrollbars ---------- */
+[data-theme="winvista"] ::-webkit-scrollbar { width: 16px; height: 16px; }
+[data-theme="winvista"] ::-webkit-scrollbar-track { background: #f0f0f0; }
+[data-theme="winvista"] ::-webkit-scrollbar-thumb {
+  background: linear-gradient(90deg, #f5f5f5, #e3e4e6 48%, #cfd1d4 50%, #dcdee0);
+  border: 1px solid #979797;
+  border-radius: 2px;
+}
+
+@media (max-width: 640px) {
+  [data-theme="winvista"] .window { padding: 0 4px 4px; }
+}

@@ -72,7 +72,7 @@ docker compose down -v       # stop, remove all data
 ## Features
 
 - **Live radio streaming** — Audio is paced in real time, so all listeners hear the same broadcast together
-- **Four retro themes** — Windows 98, Windows XP, Windows 7 Aero and Mac OS 8, saved per user
+- **Five retro themes** — Windows 98, Windows XP, Windows Vista Aero, Windows 7 Aero and Mac OS 8, saved per user
 - **WinAmp-style mini player** — Scrolling track marquee, animated visualizer colored to match the theme
 - **Role-based access** — Admin can start/stop stations; listeners can only tune in/disconnect
 - **Multi-station support** — Run multiple stations with different music directories

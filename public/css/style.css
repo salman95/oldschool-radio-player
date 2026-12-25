@@ -132,7 +132,7 @@ hr {
 #login-screen {
   align-items: center;
   justify-content: center;
-  min-height: calc(100vh - 24px);
+  min-height: calc(100vh - var(--screen-inset, 24px));   /* body padding, top + bottom */
 }
 
 .login-window { max-width: 380px; }
