@@ -72,7 +72,8 @@ docker compose down -v       # stop, remove all data
 ## Features
 
 - **Live radio streaming** — Audio is paced in real time, so all listeners hear the same broadcast together
-- **WinAmp-style mini player** — Scrolling track marquee, green-on-black display, animated visualizer
+- **Four retro themes** — Windows 98, Windows XP, Windows 7 Aero and Mac OS 8, saved per user
+- **WinAmp-style mini player** — Scrolling track marquee, animated visualizer colored to match the theme
 - **Role-based access** — Admin can start/stop stations; listeners can only tune in/disconnect
 - **Multi-station support** — Run multiple stations with different music directories
 - **Interactive directory browser** — Pick music folders and sub-folders via dropdown menus instead of typing paths
@@ -95,7 +96,7 @@ docker compose down -v       # stop, remove all data
 | TTS | edge-tts (Microsoft Edge, free) |
 | AI text | DeepSeek V4 Flash API |
 | Frontend | Vanilla HTML/CSS/JS (no frameworks) |
-| Styling | Windows 98/2000 aesthetic (MS Sans Serif, raised/sunken borders) |
+| Styling | Plain CSS: a shared base plus one file per theme |
 
 ---
 
@@ -211,7 +212,9 @@ Cost: ~$0.0001 per generation (DeepSeek V4 Flash at $0.14/million tokens).
 ├── ai-news.js         # AI news generation
 ├── public/
 │   ├── index.html     # Main UI
-│   ├── css/style.css  # Windows 98 styles
+│   ├── css/style.css  # Layout and theme variables
+│   ├── css/themes/    # One stylesheet per theme
+│   ├── img/           # Theme wallpapers (SVG)
 │   └── js/app.js      # Frontend logic
 └── package.json
 ```

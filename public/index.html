@@ -1,10 +1,15 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="win98-enhanced">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>RadioApp v0.1</title>
+  <script src="/js/theme.js"></script>
   <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/themes/win98.css">
+  <link rel="stylesheet" href="/css/themes/winxp.css">
+  <link rel="stylesheet" href="/css/themes/win7.css">
+  <link rel="stylesheet" href="/css/themes/macos8.css">
 </head>
 <body>
 
@@ -68,7 +73,7 @@
 
       <!-- Menu Bar -->
       <div class="menu-bar">
-        <button class="menu-item" data-menu="stations">Stations</button>
+        <button class="menu-item active" data-menu="stations">Stations</button>
         <button class="menu-item admin-only" data-menu="users">Users</button>
         <button class="menu-item admin-only" data-menu="ai-news">AI News</button>
         <button class="menu-item admin-only" data-menu="logs">Logs</button>
@@ -82,9 +87,10 @@
       <div class="theme-bar">
         <span class="theme-bar-label">Theme:</span>
         <select id="theme-selector" class="win-select">
-          <option value="win98-basic">Win98-Basic</option>
-          <option value="win98-enhanced">Win98-Enhanced</option>
-          <option value="winxp">WinXP</option>
+          <option value="win98-enhanced">Windows 98</option>
+          <option value="winxp">Windows XP</option>
+          <option value="win7-aero">Windows 7 Aero</option>
+          <option value="macos8">Mac OS 8</option>
         </select>
         <span class="theme-bar-sep"></span>
         <span class="theme-bar-label">Visualizer:</span>
@@ -229,12 +235,12 @@
             <div class="sunken-panel" style="padding:16px;">
               <div class="ai-info-box">
                 <p><strong>How AI News works:</strong></p>
-                <ol style="margin:4px 0 0 16px;font-size:0.8rem;color:#555;">
+                <ol>
                   <li>Fetches current AI headlines from Google News RSS</li>
                   <li>DeepSeek Flash rewrites them into a radio-style script</li>
                   <li>edge-tts converts the script to speech (MP3)</li>
                 </ol>
-                <p style="margin-top:6px;font-size:0.75rem;color:#888;">
+                <p class="hint">
                   <label style="cursor:pointer;display:inline-flex;align-items:center;gap:4px;">
                     <input type="checkbox" id="ai-rewrite-toggle" checked>
                     Use AI to rewrite news (uncheck for basic headline reading)
@@ -244,8 +250,8 @@
               <div class="form-group">
                 <label for="ai-api-key">DeepSeek API Key:</label>
                 <input type="password" id="ai-api-key" placeholder="sk-..." style="width:100%;font-family:monospace;">
-                <div style="font-size:0.75rem;color:#888;margin-top:4px;">
-                  Get a key at <a href="https://platform.deepseek.com/" target="_blank" style="color:var(--win-link);">platform.deepseek.com</a>
+                <div class="hint">
+                  Get a key at <a href="https://platform.deepseek.com/" target="_blank">platform.deepseek.com</a>
                 </div>
               </div>
               <div class="form-actions" style="justify-content:flex-start;">
@@ -261,10 +267,10 @@
                 </div>
               </div>
               <div id="ai-news-status" class="info-msg" style="margin-top:8px;"></div>
-              <hr style="border:none;border-top:1px solid var(--win-shadow);margin:16px 0;">
+              <hr>
               <div class="form-group">
                 <label>Latest News Text:</label>
-                <div style="background:#fff;border:2px inset var(--win-shadow);padding:8px;font-size:0.8rem;max-height:200px;overflow-y:auto;white-space:pre-wrap;font-family:monospace;" id="ai-news-text-display">No news generated yet.</div>
+                <div class="news-text" id="ai-news-text-display">No news generated yet.</div>
               </div>
             </div>
           </div>
@@ -304,17 +310,17 @@
             </div>
             <div class="sunken-panel" style="padding:20px;">
               <p style="margin-bottom:12px;"><strong>RadioApp v0.1</strong> &mdash; Self-hosted internet radio</p>
-              <hr style="border:none;border-top:1px solid var(--win-shadow);margin:12px 0;">
+              <hr>
               <p style="margin-bottom:8px;"><strong>Links:</strong></p>
               <ul style="margin:0;padding-left:20px;list-style-type:square;">
                 <li style="margin-bottom:6px;">
-                  <a href="https://github.com/salman95/oldschool-radio-player" target="_blank" style="color:var(--win-link);">
+                  <a href="https://github.com/salman95/oldschool-radio-player" target="_blank">
                     GitHub &mdash; salman95/oldschool-radio-player
                   </a>
                 </li>
               </ul>
-              <hr style="border:none;border-top:1px solid var(--win-shadow);margin:12px 0;">
-              <p style="font-size:0.8rem;color:#666;">
+              <hr>
+              <p class="hint">
                 Built with Qwen3.6 + DeepSeek V4 Flash
               </p>
             </div>
@@ -364,7 +370,7 @@
           <div class="form-group">
             <label for="station-url">Stream URL:</label>
             <input type="text" id="station-url" placeholder="e.g. https://icecast.example.com/stream.mp3">
-            <div style="font-size:0.75rem;color:#888;margin-top:4px;">Provide a directory for local files OR a URL for a remote stream.</div>
+            <div class="hint">Provide a directory for local files OR a URL for a remote stream.</div>
           </div>
           <div id="add-station-error" class="error-msg"></div>
           <div id="add-station-info" class="info-msg"></div>

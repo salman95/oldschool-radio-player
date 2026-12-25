@@ -6,6 +6,10 @@ const { promisify } = require('util');
 
 const scryptAsync = promisify(crypto.scrypt);
 
+// Keep in sync with the #theme-selector options and public/css/themes/
+const THEMES = ['win98-enhanced', 'winxp', 'win7-aero', 'macos8'];
+const DEFAULT_THEME = 'win98-enhanced';
+
 const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'radio.db');
 let db;
 try {
@@ -42,7 +46,7 @@ db.exec(`
     username   TEXT    UNIQUE NOT NULL,
     password   TEXT    NOT NULL,
     role       TEXT    NOT NULL DEFAULT 'listener',
-    theme      TEXT    DEFAULT 'win98-basic',
+    theme      TEXT    DEFAULT '${DEFAULT_THEME}',
     created_at TEXT    NOT NULL DEFAULT (datetime('now'))
   );
 
@@ -84,7 +88,9 @@ db.exec(`
 try { db.exec(`ALTER TABLE ai_news ADD COLUMN model TEXT DEFAULT 'deepseek-v4-flash'`); } catch (e) {}
 try { db.exec("ALTER TABLE ai_news ADD COLUMN use_ai INTEGER DEFAULT 1"); } catch (e) {}
 try { db.exec(`ALTER TABLE stations ADD COLUMN stream_url TEXT DEFAULT ''`); } catch (e) {}
-try { db.exec("ALTER TABLE users ADD COLUMN theme TEXT DEFAULT 'win98-basic'"); } catch (e) {}
+try { db.exec(`ALTER TABLE users ADD COLUMN theme TEXT DEFAULT '${DEFAULT_THEME}'`); } catch (e) {}
+// The win98-basic theme was removed; move anyone still on it to the enhanced version
+db.prepare("UPDATE users SET theme = ? WHERE theme IS NULL OR theme = 'win98-basic'").run(DEFAULT_THEME);
 
 // The AI news config is a single row; make sure it exists so plain UPDATEs always apply
 db.exec('INSERT OR IGNORE INTO ai_news (id) VALUES (1)');
@@ -92,8 +98,9 @@ db.exec('INSERT OR IGNORE INTO ai_news (id) VALUES (1)');
 /* ---------- Prepared Statements ---------- */
 
 // Users
+// Theme is set explicitly: older databases still have the removed 'win98-basic' as column default
 const insertUser = db.prepare(
-  `INSERT INTO users (username, password, role) VALUES (?, ?, ?)`
+  `INSERT INTO users (username, password, role, theme) VALUES (?, ?, ?, '${DEFAULT_THEME}')`
 );
 const getUserByUsername = db.prepare(
   `SELECT * FROM users WHERE username = ?`
@@ -311,6 +318,8 @@ seedDefaults();
 
 module.exports = {
   db,
+  THEMES,
+  DEFAULT_THEME,
   hashPassword,
   verifyPassword,
   // user ops

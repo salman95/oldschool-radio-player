@@ -117,29 +117,32 @@
   }
 
   // ===================== Theme =====================
-  function applyTheme() {
-    if (!state.user) return;
-    var theme = state.user.theme || 'win98-basic';
+  var themeSelector = $('#theme-selector');
+
+  function setTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
-    var selector = $('#theme-selector');
-    if (selector) selector.value = theme;
+    themeSelector.value = theme;
+    localStorage.setItem('radioapp-theme', theme); // lets theme.js style the login screen
+    loadVisualizerColors();
   }
 
-  $('#theme-selector').addEventListener('change', async function () {
+  function applyTheme() {
+    if (state.user) setTheme(state.user.theme);
+  }
+
+  themeSelector.addEventListener('change', async function () {
     var newTheme = this.value;
-    document.documentElement.setAttribute('data-theme', newTheme);
+    setTheme(newTheme);
     var result = await api('/user/theme', {
       method: 'PATCH',
       body: JSON.stringify({ theme: newTheme }),
     });
     if (result.ok) {
       state.user.theme = newTheme;
-      setStatus('Theme changed to ' + newTheme);
+      setStatus('Theme changed to ' + themeSelector.selectedOptions[0].textContent);
     } else {
       setStatus('Theme change failed');
-      // Revert selector
-      this.value = state.user.theme || 'win98-basic';
-      document.documentElement.setAttribute('data-theme', this.value);
+      setTheme(state.user.theme);
     }
   });
 
@@ -165,6 +168,9 @@
     $$('.view').forEach(function (v) { v.classList.remove('active'); });
     var target = $('#view-' + name);
     if (target) target.classList.add('active');
+    $$('.menu-item[data-menu]').forEach(function (m) {
+      m.classList.toggle('active', m.dataset.menu === name);
+    });
 
     if (name === 'users' && state.user && state.user.role === 'admin') loadUsers();
     if (name === 'ai-news' && state.user && state.user.role === 'admin') loadAiNews();
@@ -236,7 +242,7 @@
             actionsHtml = '<button class="btn btn-sm" data-action="tunein" data-station="' + station.id + '">&#9654; Tune In</button>';
           }
         } else {
-          actionsHtml = '<span style="color:#888;font-size:0.75rem;">Offline</span>';
+          actionsHtml = '<span class="hint">Offline</span>';
         }
       }
 
@@ -751,7 +757,7 @@
         '<td><span class="role-badge ' + user.role + '">' + user.role + '</span></td>' +
         '<td>' + user.created_at + '</td>' +
         '<td>' + (isSelf
-          ? '<span style="color:#888;font-size:0.75rem;">(you)</span>'
+          ? '<span class="hint">(you)</span>'
           : '<button class="btn btn-sm" data-action="reset-password" data-user-id="' + user.id + '">Password</button> ' +
             '<button class="btn btn-sm btn-danger" data-action="delete-user" data-user-id="' + user.id + '">&#10006; Delete</button>') +
         '</td>';
@@ -1085,8 +1091,7 @@
   volumeSlider.addEventListener('input', function () {
     state.volume = parseInt(volumeSlider.value, 10);
     volumeValue.textContent = state.volume + '%';
-    volumeSlider.style.background =
-      'linear-gradient(to right, var(--win-green) 0%, var(--win-green) ' + state.volume + '%, #ddd ' + state.volume + '%)';
+    volumeSlider.style.setProperty('--vol', state.volume + '%');
     if (state.audioElement) {
       state.audioElement.volume = state.volume / 100;
     }
@@ -1096,14 +1101,26 @@
   var canvas = $('#visualizer');
   var ctx = canvas.getContext('2d');
 
-  function resizeCanvas() {
-    var container = canvas.parentElement;
-    canvas.width = container.clientWidth - 4;
-    canvas.height = 36;
+  // Colors come from the active theme's --viz-* variables
+  var vizColors = {};
+
+  function loadVisualizerColors() {
+    var css = getComputedStyle(document.documentElement);
+    ['low', 'mid', 'high', 'wave', 'idle'].forEach(function (name) {
+      vizColors[name] = css.getPropertyValue('--viz-' + name).trim();
+    });
+    if (!state.isTunedIn) drawIdleVisualizer();
   }
 
-  window.addEventListener('resize', resizeCanvas);
-  resizeCanvas();
+  function resizeCanvas() {
+    if (!canvas.clientWidth) return; // hidden
+    canvas.width = canvas.clientWidth;
+    canvas.height = canvas.clientHeight;
+    if (!state.isTunedIn) drawIdleVisualizer();
+  }
+
+  // Fires when the player is first shown, on window resize, and on theme changes
+  new ResizeObserver(resizeCanvas).observe(canvas);
 
   function startVisualizer() {
     if (state.animationId) return;
@@ -1115,15 +1132,13 @@
       cancelAnimationFrame(state.animationId);
       state.animationId = null;
     }
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
     drawIdleVisualizer();
   }
 
   function animateVisualizer() {
     if (!state.isTunedIn) return;
 
-    ctx.fillStyle = '#000';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     if (state.visualizerMode === 'waveform') {
       drawWaveform();
@@ -1136,6 +1151,12 @@
     var barWidth = 2;
     var gap = 2;
     var maxH = canvas.height - 4;
+
+    var gradient = ctx.createLinearGradient(0, canvas.height, 0, 0);
+    gradient.addColorStop(0, vizColors.low);
+    gradient.addColorStop(0.55, vizColors.mid);
+    gradient.addColorStop(1, vizColors.high);
+    ctx.fillStyle = gradient;
 
     // Get real frequency data if available, otherwise use fake data
     var freqData;
@@ -1160,17 +1181,6 @@
         height = Math.max(2, (freq * amp + noise) * maxH);
       }
 
-      var ratio = height / maxH;
-      var r, g, b;
-      if (ratio < 0.5) {
-        r = 0; g = Math.floor(200 + ratio * 112); b = 0;
-      } else {
-        r = Math.floor((ratio - 0.5) * 2 * 200);
-        g = Math.floor(255 - (ratio - 0.5) * 2 * 100);
-        b = 0;
-      }
-
-      ctx.fillStyle = 'rgb(' + r + ',' + g + ',' + b + ')';
       ctx.fillRect(i * (barWidth + gap), canvas.height - height, barWidth, height);
     }
 
@@ -1183,10 +1193,10 @@
     var h = canvas.height;
     var mid = h / 2;
 
-    ctx.strokeStyle = '#00ff00';
+    ctx.strokeStyle = vizColors.wave;
     ctx.lineWidth = 1.5;
     ctx.shadowBlur = 4;
-    ctx.shadowColor = '#00ff00';
+    ctx.shadowColor = vizColors.wave;
     ctx.beginPath();
 
     var samples = 128;
@@ -1231,10 +1241,9 @@
     var gap = 2;
     var idleH = 3;
 
-    ctx.fillStyle = '#000';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = vizColors.idle;
     for (var i = 0; i < barCount; i++) {
-      ctx.fillStyle = '#224422';
       ctx.fillRect(i * (barWidth + gap), canvas.height - idleH, barWidth, idleH);
     }
   }
@@ -1290,7 +1299,7 @@
     });
   }
 
-  drawIdleVisualizer();
+  loadVisualizerColors();
   checkSession();
 
 })();

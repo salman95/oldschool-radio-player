@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#0a62b8"/><stop offset=".4" stop-color="#2fa9e6"/><stop offset=".75" stop-color="#b5f0f4"/>
+    </linearGradient>
+    <radialGradient id="sun"><stop stop-color="#fff"/><stop offset=".25" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="aurora"><stop stop-color="#7dffdf" stop-opacity="0"/><stop offset=".5" stop-color="#b8ffe9" stop-opacity=".75"/><stop offset="1" stop-color="#6fd8ff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="water" x2="0" y2="1"><stop stop-color="#9df0f5"/><stop offset="1" stop-color="#1489c9"/></linearGradient>
+    <linearGradient id="g1" x2="0" y2="1"><stop stop-color="#b6ec4a"/><stop offset="1" stop-color="#3f9d18"/></linearGradient>
+    <linearGradient id="g2" x2="0" y2="1"><stop stop-color="#d4f95c"/><stop offset=".35" stop-color="#7fd02c"/><stop offset="1" stop-color="#23770c"/></linearGradient>
+    <radialGradient id="bub" cx=".5" cy=".5" r=".5">
+      <stop stop-color="#fff" stop-opacity=".04"/><stop offset=".78" stop-color="#d8fbff" stop-opacity=".14"/><stop offset=".95" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity=".15"/>
+    </radialGradient>
+    <linearGradient id="shine" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <filter id="b8"><feGaussianBlur stdDeviation="8"/></filter>
+    <filter id="b24" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="22"/></filter>
+    <g id="bubble">
+      <circle r="50" fill="url(#bub)"/>
+      <ellipse cx="-6" cy="-25" rx="29" ry="16" fill="url(#shine)"/>
+      <path d="M-26 30a40 40 0 0 0 52 0a46 46 0 0 1-52 0z" fill="#fff" opacity=".6"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1600v1000H0z"/>
+  <circle cx="1270" cy="190" r="420" fill="url(#sun)"/>
+  <g fill="none" stroke="url(#aurora)" filter="url(#b24)">
+    <path stroke-width="70" d="M-50 420C300 160 620 520 980 300s520-160 700-60"/>
+    <path stroke-width="34" d="M-50 560C360 330 700 600 1060 420s420-80 600-120"/>
+  </g>
+  <g fill="none" stroke="#fff" opacity=".5">
+    <path stroke-width="2" d="M-50 470C300 210 620 570 980 350s520-160 700-60"/>
+    <path stroke-width="1.200" d="M-50 500C320 230 640 590 1000 370s520-160 700-60"/>
+  </g>
+  <g fill="#fff" filter="url(#b8)" opacity=".8">
+    <ellipse cx="250" cy="650" rx="210" ry="26"/><ellipse cx="330" cy="622" rx="110" ry="30"/><ellipse cx="205" cy="630" rx="70" ry="24"/>
+    <ellipse cx="1340" cy="640" rx="230" ry="24"/><ellipse cx="1260" cy="612" rx="100" ry="30"/>
+  </g>
+  <path fill="url(#water)" d="M0 715h1600v285H0z"/>
+  <path fill="#fff" opacity=".7" filter="url(#b8)" d="M1080 722h380l60 8H1010zM1130 745h290l40 7h-370zM1180 772h200l20 6h-240z"/>
+  <path fill="url(#g1)" d="M0 730C180 690 380 700 560 770s220 90 320 110v120H0z"/>
+  <path fill="url(#g2)" d="M0 880C300 790 640 830 900 870s460-40 700-90v220H0z"/>
+  <path fill="#f4ffb0" opacity=".45" filter="url(#b8)" d="M0 888C300 798 640 838 900 878s460-40 700-90v16c-240 50-440 130-700 92S300 816 0 906z"/>
+  <use xlink:href="#bubble" transform="translate(120 330) scale(1.300)"/>
+  <use xlink:href="#bubble" transform="translate(215 480) scale(.55)"/>
+  <use xlink:href="#bubble" transform="translate(70 560) scale(.35)"/>
+  <use xlink:href="#bubble" transform="translate(1490 480) scale(1.600)"/>
+  <use xlink:href="#bubble" transform="translate(1380 640) scale(.7)"/>
+  <use xlink:href="#bubble" transform="translate(1540 690) scale(.45)"/>
+  <use xlink:href="#bubble" transform="translate(620 760) scale(.6)"/>
+  <use xlink:href="#bubble" transform="translate(980 720) scale(.9)"/>
+  <use xlink:href="#bubble" transform="translate(800 110) scale(.5)"/>
+</svg>

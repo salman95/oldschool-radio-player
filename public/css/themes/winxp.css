@@ -1,0 +1,226 @@
+/* ============================================================
+   Windows XP — Luna blue over a rolling green hill
+   ============================================================ */
+
+[data-theme="winxp"] {
+  --font-ui:       Tahoma, "Segoe UI", Geneva, Verdana, sans-serif;
+  --font-title:    "Trebuchet MS", Tahoma, sans-serif;
+  --surface:       #ece9d8;
+  --muted:         #5a5a52;
+  --link:          #0046d5;
+  --line:          #aca899;
+  --accent:        #316ac5;
+  --desktop:       url("/img/winxp-hill.svg") center bottom / cover #5b93e0;
+  --field-border:  1px solid #7f9db9;
+  --row-line:      #f0eee2;
+  --row-hover:     #eaf1fd;
+  --select-arrow:  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='17' height='18'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='.6' y2='1'%3E%3Cstop stop-color='%23e1eafe'/%3E%3Cstop offset='1' stop-color='%23aebff5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='.5' y='.5' width='16' height='17' rx='2' fill='url(%23g)' stroke='%23b7caf5'/%3E%3Cpath d='M5 7.5l3.5 3.5L12 7.5' fill='none' stroke='%234d6185' stroke-width='2'/%3E%3C/svg%3E");
+  --lcd-bg:        linear-gradient(#0a1838, #000);
+  --lcd-text:      #8fe3ff;
+  --viz-low:       #2f7bff;
+  --viz-mid:       #58d0ff;
+  --viz-high:      #f2ffff;
+  --viz-wave:      #7ce0ff;
+  --viz-idle:      #274a8c;
+  --track-fill:    #3fbf3f;
+}
+
+/* ---------- Window ---------- */
+[data-theme="winxp"] .window {
+  background: #0831d9;
+  border-radius: 8px 8px 0 0;
+  box-shadow: inset -1px -1px #00138c, inset 1px 1px #0831d9,
+              inset -2px -2px #001ea0, inset 2px 2px #166aee,
+              3px 4px 14px rgba(0, 0, 0, 0.45);
+  padding: 0 3px 3px;
+}
+
+[data-theme="winxp"] .title-bar {
+  background: linear-gradient(180deg, #0997ff, #0053ee 8%, #0050ee 40%, #0066ff 88%, #0066ff 93%, #005bff 95%, #003dd7 96%, #003dd7);
+  border-radius: 8px 8px 0 0;
+  margin: 0 -3px;
+  padding: 4px 6px 4px 8px;
+  min-height: 30px;
+  color: #fff;
+}
+
+[data-theme="winxp"] .title-bar-text {
+  font-size: 13px;
+  text-shadow: 1px 1px #0f1089;
+}
+
+[data-theme="winxp"] .title-bar-btn {
+  width: 21px;
+  height: 21px;
+  border: 1px solid #fff;
+  border-radius: 3px;
+  background-color: #2b62e8;
+  background-image: var(--glyph), radial-gradient(circle at 30% 25%, #8cacf8, #2f63e6 55%, #1a45c4);
+  background-position: center;
+  background-repeat: no-repeat;
+}
+[data-theme="winxp"] .title-bar-btn.minimize {
+  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='19' height='19'%3E%3Cpath fill='%23fff' d='M4 12h7v3H4z'/%3E%3C/svg%3E");
+}
+[data-theme="winxp"] .title-bar-btn.maximize {
+  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='19' height='19'%3E%3Cpath fill='%23fff' fill-rule='evenodd' d='M4 4h11v11H4zM5 7v7h9V7z'/%3E%3C/svg%3E");
+}
+[data-theme="winxp"] .title-bar-btn.close {
+  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='19' height='19'%3E%3Cpath stroke='%23fff' stroke-width='2.4' d='M5 5l9 9M14 5l-9 9'/%3E%3C/svg%3E");
+  background-image: var(--glyph), radial-gradient(circle at 30% 25%, #f3a78f, #e0482a 55%, #b92c10);
+}
+[data-theme="winxp"] .title-bar-btn:hover { filter: brightness(1.18); }
+[data-theme="winxp"] .title-bar-btn:active { filter: brightness(0.8); }
+
+[data-theme="winxp"] :is(.window-body, .menu-bar, .theme-bar, .status-bar) { background-color: var(--surface); }
+
+/* ---------- Menu & toolbar ---------- */
+[data-theme="winxp"] .menu-bar {
+  padding: 2px 4px;
+  border-bottom: 1px solid #d8d2bd;
+}
+[data-theme="winxp"] .menu-item.active:not(:hover) {
+  background: #c1d2ee;
+  border-color: #316ac5;
+}
+[data-theme="winxp"] .theme-bar {
+  background: linear-gradient(180deg, #fdfcfa, #ece9d8 70%, #dcd7c2);
+  border-bottom: 1px solid var(--line);
+}
+
+/* ---------- Buttons ---------- */
+[data-theme="winxp"] .btn {
+  background: linear-gradient(180deg, #fff, #ecebe5 86%, #d8d0c4);
+  border: 1px solid #003c74;
+  border-radius: 3px;
+}
+[data-theme="winxp"] .btn-primary {
+  box-shadow: inset -1px 1px #cee7ff, inset 1px 2px #98b8ea, inset -2px 2px #bcd4f6,
+              inset 1px -1px #89ade4, inset 2px -2px #89ade4;
+}
+[data-theme="winxp"] .btn:hover:not(:disabled) {
+  box-shadow: inset -1px 1px #fff0cf, inset 1px 2px #fdd889, inset -2px 2px #fbc761,
+              inset 2px -2px #e5a01a;
+}
+[data-theme="winxp"] .btn:active:not(:disabled) {
+  background: linear-gradient(180deg, #cdcac3, #e3e3db 8%, #e5e5de 94%, #f2f2f1);
+  box-shadow: none;
+}
+[data-theme="winxp"] .btn:focus-visible {
+  outline: 1px dotted #000;
+  outline-offset: -4px;
+}
+[data-theme="winxp"] .btn:disabled {
+  color: #a1a192;
+  background: #f5f4ea;
+  border-color: #c9c7ba;
+}
+
+/* ---------- Section headers: Explorer task pane ---------- */
+[data-theme="winxp"] .section-header {
+  background: linear-gradient(90deg, #fff, #c6d3f7);
+  border-radius: 5px 5px 0 0;
+  padding: 3px 6px 3px 10px;
+  min-height: 32px;
+  margin-bottom: 0;
+}
+[data-theme="winxp"] .section-header h3 {
+  color: #215dc6;
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+}
+
+/* ---------- Lists & fields ---------- */
+[data-theme="winxp"] .station-table th {
+  background: linear-gradient(180deg, #ebeadb 80%, #e2dec9 88%, #d6d2c2 94%, #cbc7b8);
+  border-right: 1px solid #c7c5b2;
+  box-shadow: inset 1px 0 #fff;
+  font-weight: normal;
+}
+
+[data-theme="winxp"] .win-select:focus,
+[data-theme="winxp"] .form-group :is(input, select):focus {
+  outline: 1px solid #316ac5;
+}
+
+[data-theme="winxp"] .user-badge {
+  border-radius: 6px;
+  box-shadow: 2px 2px 3px rgba(0, 0, 0, 0.25);
+}
+[data-theme="winxp"] :is(.role-tag, .role-badge) { border-radius: 3px; }
+[data-theme="winxp"] .ai-info-box { border-radius: 4px; }
+
+[data-theme="winxp"] .login-icon {
+  border: 2px solid #fff;
+  border-radius: 6px;
+  box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.4);
+  background: linear-gradient(135deg, #7ba2e7, #1c4fc4);
+  overflow: hidden;
+}
+[data-theme="winxp"] .login-icon svg { margin: -2px; }
+[data-theme="winxp"] .login-icon circle { fill: none; stroke: none; }
+
+[data-theme="winxp"] kbd {
+  background: #fff;
+  border-radius: 3px;
+}
+
+/* ---------- Player: Windows Media Player blues ---------- */
+[data-theme="winxp"] .player-panel {
+  background: linear-gradient(180deg, #a9c3f5, #6d92e0 12%, #4a6fcb 60%, #2f50a8);
+  border-color: #1c3b8c;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.7);
+  border-radius: 0 0 8px 8px;
+  color: #fff;
+}
+[data-theme="winxp"] .station-badge {
+  background: linear-gradient(180deg, #2a56b8, #17357f);
+  border: 1px solid #0f2763;
+  border-radius: 4px;
+  box-shadow: 0 1px rgba(255, 255, 255, 0.35);
+}
+[data-theme="winxp"] :is(.track-display, .mini-visualizer) {
+  border: 1px solid #0f2763;
+  border-radius: 4px;
+  box-shadow: 0 1px rgba(255, 255, 255, 0.35);
+}
+
+/* ---------- Volume ---------- */
+[data-theme="winxp"] #volume-slider {
+  height: 7px;
+  border: 1px solid #1c3b8c;
+  border-radius: 4px;
+}
+[data-theme="winxp"] #volume-slider::-webkit-slider-thumb {
+  width: 11px;
+  height: 20px;
+  background: linear-gradient(180deg, #47d247 3px, #f6f6f2 3px, #dcdad0 16px, #2ba62b 16px);
+  border: 1px solid #6f8295;
+  border-radius: 3px;
+}
+[data-theme="winxp"] #volume-slider::-moz-range-thumb {
+  width: 11px;
+  height: 20px;
+  background: linear-gradient(180deg, #47d247 3px, #f6f6f2 3px, #dcdad0 16px, #2ba62b 16px);
+  border: 1px solid #6f8295;
+  border-radius: 3px;
+}
+
+/* ---------- Status bar ---------- */
+[data-theme="winxp"] .status-bar {
+  background: linear-gradient(180deg, #d4d0c0, #f3f1e6 15%, #ece9d8);
+}
+[data-theme="winxp"] .status-bar span + .status-separator + span {
+  border-left: 1px solid #c5c2b2;
+  box-shadow: inset 1px 0 #fff;
+}
+
+/* ---------- Scrollbars ---------- */
+[data-theme="winxp"] ::-webkit-scrollbar { width: 17px; height: 17px; }
+[data-theme="winxp"] ::-webkit-scrollbar-track { background: #f3f2ec; }
+[data-theme="winxp"] ::-webkit-scrollbar-thumb {
+  background: linear-gradient(90deg, #cbdaff, #b9cbf8);
+  border: 1px solid #fff;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px #98b1ec;
+}

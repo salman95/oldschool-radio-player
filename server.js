@@ -33,7 +33,7 @@ function createSession(user) {
     userId: user.id,
     username: user.username,
     role: user.role,
-    theme: user.theme || 'win98-basic',
+    theme: user.theme || db.DEFAULT_THEME,
     createdAt: new Date().toISOString(),
   });
   return token;
@@ -358,7 +358,7 @@ async function handleApi(req, res, url) {
     logAction(user.id, 'login', '', getClientIp(req));
     res.setHeader('Set-Cookie', sessionCookie(req, token, SESSION_TTL / 1000));
     jsonResponse(res, 200, {
-      user: { id: user.id, username: user.username, role: user.role, theme: user.theme || 'win98-basic' },
+      user: { id: user.id, username: user.username, role: user.role, theme: user.theme || db.DEFAULT_THEME },
     });
     return;
   }
@@ -378,7 +378,7 @@ async function handleApi(req, res, url) {
   if (pathname === '/api/session' && req.method === 'GET') {
     const session = requireAuth(req, res);
     if (!session) return;
-    jsonResponse(res, 200, { user: { id: session.userId, username: session.username, role: session.role, theme: session.theme || 'win98-basic' } });
+    jsonResponse(res, 200, { user: { id: session.userId, username: session.username, role: session.role, theme: session.theme || db.DEFAULT_THEME } });
     return;
   }
 
@@ -388,9 +388,8 @@ async function handleApi(req, res, url) {
     if (!session) return;
 
     const body = await parseBody(req);
-    const validThemes = ['win98-basic', 'win98-enhanced', 'winxp'];
-    if (!body.theme || !validThemes.includes(body.theme)) {
-      jsonResponse(res, 400, { error: 'Invalid theme. Must be win98-basic, win98-enhanced, or winxp' });
+    if (!db.THEMES.includes(body.theme)) {
+      jsonResponse(res, 400, { error: 'Invalid theme. Must be one of: ' + db.THEMES.join(', ') });
       return;
     }
 

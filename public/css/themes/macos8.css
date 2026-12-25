@@ -1,0 +1,295 @@
+/* ============================================================
+   Mac OS 8 — Platinum appearance, Lavender accent
+   The menu bar sits at the top of the screen, the status bar is
+   a control strip, and the user badge is a help balloon.
+   ============================================================ */
+
+[data-theme="macos8"] {
+  --font-ui:       Geneva, "Lucida Grande", Verdana, "DejaVu Sans", sans-serif;
+  --font-title:    Charcoal, Chicago, "Lucida Grande", Geneva, Verdana, "DejaVu Sans", sans-serif;
+  --font-mono:     Monaco, "Lucida Console", monospace;
+  --surface:       #dedede;
+  --muted:         #555;
+  --link:          #333399;
+  --line:          #9c9c9c;
+  --accent:        #333399;
+  --desktop:       url("/img/macos8-tile.svg") #8a9ae2;
+  --field-border:  1px solid #000;
+  --field-shadow:  -1px -1px #aaa, 1px 1px #fff;
+  --row-line:      #eee;
+  --row-hover:     #f0f0fa;
+  --row-selected:  #ccccff;
+  --row-selected-text: #000;
+  --lcd-bg:        #1c1c3c;
+  --lcd-text:      #ccccff;
+  --viz-low:       #6666cc;
+  --viz-mid:       #9999ff;
+  --viz-high:      #fff;
+  --viz-wave:      #ccccff;
+  --viz-idle:      #44447a;
+  --track-fill:    #9999ff;
+  --track-empty:   #bbb;
+
+  --menubar-height: 22px;
+  --raised:        inset 1px 1px #fff, inset -1px -1px #9c9c9c;
+  --grip:          repeating-linear-gradient(90deg, #fff 0 1px, #6666cc 1px 2px, transparent 2px 3px);
+}
+
+/* ---------- Menu bar: pinned to the top of the screen ---------- */
+[data-theme="macos8"] body { padding-top: calc(var(--menubar-height) + 14px); }
+
+/* Drawn on the body so the login screen has one too */
+[data-theme="macos8"] body::after,
+[data-theme="macos8"] .menu-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  height: var(--menubar-height);
+  background: #dedede;
+  border-bottom: 1px solid #000;
+  box-shadow: inset 0 1px #fff, inset 0 -1px #9c9c9c;
+}
+[data-theme="macos8"] body::after { content: ""; }
+
+[data-theme="macos8"] .menu-bar {
+  z-index: 41;
+  flex-wrap: nowrap;
+  padding: 0 10px;
+}
+
+/* The app's note in six colors, where the Apple menu would be */
+[data-theme="macos8"] .menu-bar::before {
+  content: "";
+  flex: 0 0 14px;
+  margin: 3px 8px 3px 4px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='15'%3E%3Cdefs%3E%3CclipPath id='n'%3E%3Cpath d='M4 1l9-1v11a2.500 2.300 0 1 1-2-2.200V4L6 4.600V13a2.500 2.300 0 1 1-2-2.200z'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url(%23n)'%3E%3Cpath fill='%2361bb46' d='M0 0h14v3H0z'/%3E%3Cpath fill='%23fdb827' d='M0 3h14v2.500H0z'/%3E%3Cpath fill='%23f5821f' d='M0 5.500h14V8H0z'/%3E%3Cpath fill='%23e03a3e' d='M0 8h14v2.500H0z'/%3E%3Cpath fill='%23963d97' d='M0 10.500h14v2H0z'/%3E%3Cpath fill='%23009ddc' d='M0 12.500h14V16H0z'/%3E%3C/g%3E%3C/svg%3E") no-repeat center;
+}
+
+[data-theme="macos8"] .menu-item {
+  font-family: var(--font-title);
+  font-weight: bold;
+  border: none;
+  padding: 0 9px;
+  margin: 1px 0;
+  white-space: nowrap;
+}
+[data-theme="macos8"] .menu-item.active:not(:hover) { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- Window ---------- */
+[data-theme="macos8"] .window {
+  border: 1px solid #000;
+  box-shadow: inset 1px 1px #fff, inset -1px -1px #9c9c9c, 1px 1px rgba(0, 0, 0, 0.6);
+  padding: 0 5px 5px;
+}
+
+/* Pinstripes run behind a centered title; close box left, zoom and collapse right */
+[data-theme="macos8"] .title-bar {
+  position: relative;
+  justify-content: center;
+  height: 22px;
+  background: repeating-linear-gradient(180deg, #fff 0 1px, #777 1px 2px) 0 5px / 100% 12px no-repeat;
+}
+[data-theme="macos8"] .title-bar-text {
+  background: var(--surface);
+  padding: 0 10px;
+  max-width: calc(100% - 84px);
+}
+[data-theme="macos8"] .title-bar-controls {
+  position: absolute;
+  inset: 0;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 0;
+  pointer-events: none;
+}
+[data-theme="macos8"] .title-bar-btn {
+  pointer-events: auto;
+  width: 19px;
+  height: 13px;
+  background:
+    var(--glyph, linear-gradient(transparent, transparent)) center / 13px 13px no-repeat,
+    linear-gradient(135deg, #999, #fff) content-box,
+    #222 padding-box;
+  /* the side borders blank out the pinstripes around the box */
+  border: solid var(--surface);
+  border-width: 0 3px;
+  padding: 1px;
+}
+[data-theme="macos8"] .title-bar-btn.minimize {
+  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' shape-rendering='crispEdges'%3E%3Cpath fill='%23222' d='M1 5h11v1H1zM1 7h11v1H1z'/%3E%3C/svg%3E");
+}
+[data-theme="macos8"] .title-bar-btn.maximize {
+  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' shape-rendering='crispEdges'%3E%3Cpath fill='%23222' d='M8 1h1v8H1V8h7z'/%3E%3C/svg%3E");
+}
+[data-theme="macos8"] .title-bar-btn.close { margin-right: auto; }
+[data-theme="macos8"] .title-bar-btn:active { filter: invert(0.6); }
+
+[data-theme="macos8"] :is(.login-window, .dialog-window) .window-body,
+[data-theme="macos8"] .theme-bar {
+  border-top: 1px solid #000;
+  box-shadow: inset 0 1px #fff, 0 -1px #9c9c9c;
+}
+
+/* ---------- Buttons ---------- */
+[data-theme="macos8"] .btn {
+  background: linear-gradient(135deg, #f4f4f4, #ddd 50%, #ccc);
+  border: 1px solid #000;
+  border-radius: 4px;
+  box-shadow: inset 1px 1px #fff, inset -1px -1px #999, inset -2px -2px #bbb;
+  font-family: var(--font-title);
+  font-weight: bold;
+}
+[data-theme="macos8"] .btn:active:not(:disabled) {
+  background: #666;
+  color: #fff;
+  box-shadow: inset 1px 1px #333, inset -1px -1px #999;
+}
+/* Default button: outer ring */
+[data-theme="macos8"] .btn-primary {
+  margin: 3px;
+  box-shadow: inset 1px 1px #fff, inset -1px -1px #999, inset -2px -2px #bbb,
+              0 0 0 2px #ccc, 0 0 0 3px #000;
+}
+[data-theme="macos8"] .btn-primary:active:not(:disabled) {
+  box-shadow: inset 1px 1px #333, inset -1px -1px #999, 0 0 0 2px #ccc, 0 0 0 3px #000;
+}
+[data-theme="macos8"] .btn:focus-visible {
+  outline: 2px solid #6666cc;
+  outline-offset: 1px;
+}
+[data-theme="macos8"] .btn-primary:focus-visible { outline-offset: 4px; }
+[data-theme="macos8"] .btn:disabled {
+  color: #888;
+  border-color: #888;
+  box-shadow: none;
+}
+
+/* ---------- Pop-up menus & fields ---------- */
+[data-theme="macos8"] :is(.win-select, .form-group select) {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='19' height='16' shape-rendering='crispEdges'%3E%3Cpath fill='%23999' d='M0 0h1v16H0z'/%3E%3Cpath fill='%23fff' d='M1 0h1v16H1z'/%3E%3Cpath d='M10 2h1v1h-1zM9 3h3v1H9zM8 4h5v1H8zM7 5h7v1H7zM7 9h7v1H7zM8 10h5v1H8zM9 11h3v1H9zM10 12h1v1h-1z'/%3E%3C/svg%3E") no-repeat right center,
+    linear-gradient(135deg, #f4f4f4, #ddd 50%, #ccc);
+  border-radius: 4px;
+  box-shadow: inset 1px 1px #fff, inset -1px -1px #999;
+  font-family: var(--font-title);
+  font-weight: bold;
+}
+[data-theme="macos8"] .win-select:focus,
+[data-theme="macos8"] .form-group :is(input, select):focus {
+  outline: 2px solid #9999ff;
+  outline-offset: 1px;
+}
+
+/* ---------- Panels & lists ---------- */
+[data-theme="macos8"] .sunken-panel { box-shadow: var(--field-shadow); }
+
+[data-theme="macos8"] .station-table th {
+  background: #dedede;
+  border-right: 1px solid #000;
+  border-bottom: 1px solid #000;
+  box-shadow: var(--raised);
+  font-weight: normal;
+}
+[data-theme="macos8"] .station-table th:last-child { border-right: none; }
+
+/* Help balloon */
+[data-theme="macos8"] .user-badge {
+  position: relative;
+  width: fit-content;
+  background: #fff;
+  border-radius: 9px;
+  box-shadow: 1px 1px #000;
+  margin-bottom: 18px;
+}
+[data-theme="macos8"] .user-badge::after {
+  content: "";
+  position: absolute;
+  left: 18px;
+  bottom: -11px;
+  width: 13px;
+  height: 12px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='12'%3E%3Cpath fill='%23fff' d='M0 0h12L1.500 10z'/%3E%3Cpath fill='none' stroke='%23000' d='M.5 0v11L12.500 0'/%3E%3C/svg%3E") no-repeat;
+}
+
+[data-theme="macos8"] .ai-info-box { background: #eeeeff; border-color: #6666cc; }
+[data-theme="macos8"] hr { border-bottom: 1px solid #fff; }
+[data-theme="macos8"] kbd { background: #eee; box-shadow: var(--raised); }
+[data-theme="macos8"] .login-icon circle { fill: #6666cc; stroke: #000; }
+
+/* ---------- Player ---------- */
+[data-theme="macos8"] .player-panel {
+  background: #ccc;
+  box-shadow: var(--field-shadow), var(--raised);
+}
+[data-theme="macos8"] .station-badge {
+  background: linear-gradient(180deg, #ccccff, #9999ff 45%, #7777dd);
+  border: 1px solid #000;
+  box-shadow: inset 1px 1px #eeeeff, inset -1px -1px #5555aa;
+  color: #000;
+}
+[data-theme="macos8"] :is(.track-display, .mini-visualizer) { box-shadow: -1px -1px #999, 1px 1px #fff; }
+
+[data-theme="macos8"] .status-indicator { border: 1px solid #333; }
+
+/* ---------- Volume: lavender slider ---------- */
+[data-theme="macos8"] #volume-slider {
+  border-color: #000;
+  border-radius: 4px;
+  box-shadow: 1px 1px #fff;
+}
+[data-theme="macos8"] #volume-slider::-webkit-slider-thumb {
+  width: 15px;
+  height: 18px;
+  background: var(--grip) center / 9px 8px no-repeat, #ccccff;
+  border: 1px solid #000;
+  border-radius: 2px;
+  box-shadow: inset 1px 1px #fff, inset -1px -1px #6666cc;
+}
+[data-theme="macos8"] #volume-slider::-moz-range-thumb {
+  width: 15px;
+  height: 18px;
+  background: var(--grip) center / 9px 8px no-repeat, #ccccff;
+  border: 1px solid #000;
+  border-radius: 2px;
+  box-shadow: inset 1px 1px #fff, inset -1px -1px #6666cc;
+}
+
+/* ---------- Status bar: control strip ---------- */
+[data-theme="macos8"] .status-bar {
+  border: 1px solid #000;
+  padding: 0;
+  gap: 0;
+  /* the ridged tab at the end of the strip */
+  padding-right: 14px;
+  background: repeating-linear-gradient(180deg, #fff 0 1px, #888 1px 2px, #dedede 2px 3px) right 3px center / 8px 14px no-repeat, #dedede;
+}
+[data-theme="macos8"] .status-bar span {
+  border-right: 1px solid #000;
+  box-shadow: var(--raised);
+  padding: 3px 8px;
+}
+
+/* ---------- Scrollbars ---------- */
+[data-theme="macos8"] ::-webkit-scrollbar { width: 16px; height: 16px; }
+[data-theme="macos8"] ::-webkit-scrollbar-track {
+  background: #aaa;
+  border: 1px solid #000;
+  box-shadow: inset 1px 1px #777;
+}
+[data-theme="macos8"] ::-webkit-scrollbar-thumb {
+  background: #ccccff;
+  border: 1px solid #000;
+  box-shadow: inset 1px 1px #fff, inset -1px -1px #6666cc;
+}
+
+@media (max-width: 640px) {
+  /* Seven menus don't fit a phone: let the bar scroll sideways */
+  [data-theme="macos8"] .menu-bar {
+    padding: 0 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  [data-theme="macos8"] .menu-bar::before { margin: 3px 2px; }
+}

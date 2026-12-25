@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="128" height="112">
+  <defs>
+    <!-- A smiling radio -->
+    <g id="art" fill="none" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="35" y="26" width="58" height="44" rx="5"/>
+      <path d="M45 26L66 10M53 38v7M75 38v7M65 37v13h-4M48 55c8 8 24 8 32 0"/>
+    </g>
+    <text id="txt" x="64" y="98" text-anchor="middle" font-family="'Apple Garamond', Garamond, 'Times New Roman', serif" font-size="23">Radio OS</text>
+  </defs>
+  <path fill="#8a9ae2" d="M0 0h128v112H0z"/>
+  <g stroke="#aebcf6" fill="#aebcf6" transform="translate(-1 -1)"><use xlink:href="#art"/><use xlink:href="#txt" stroke="none"/></g>
+  <g stroke="#6070b8" fill="#6070b8" transform="translate(1 1)"><use xlink:href="#art"/><use xlink:href="#txt" stroke="none"/></g>
+  <g stroke="#7888d0" fill="#7888d0"><use xlink:href="#art"/><use xlink:href="#txt" stroke="none"/></g>
+</svg>
